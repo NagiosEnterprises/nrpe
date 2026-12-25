@@ -2371,6 +2371,11 @@ int my_system_parent(pid_t pid, int fd, int timeout, time_t start_time, int *ear
 	return result;
 }
 
+static void my_system_sigpipe_handler(int sig)
+{
+	(void)sig;
+}
+
 int my_system_child(const char *command, int timeout, int fd)
 {
 	FILE     *fp;
@@ -2388,8 +2393,13 @@ int my_system_child(const char *command, int timeout, int fd)
 	sigfillset(&sig_action.sa_mask);
 	sig_action.sa_flags = SA_NODEFER | SA_RESTART;
 	sigaction(SIGALRM, &sig_action, NULL);
+
+	/* a caught signal is reset to the default on exec, an ignored one is not */
+	sig_action.sa_handler = my_system_sigpipe_handler;
+	sigaction(SIGPIPE, &sig_action, NULL);
 #else
 	signal(SIGALRM, my_system_sighandler);
+	signal(SIGPIPE, my_system_sigpipe_handler);
 #endif	 /* HAVE_SIGACTION */
 	alarm(timeout);
 
