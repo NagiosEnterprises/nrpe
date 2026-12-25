@@ -7,7 +7,7 @@ BEGIN {
     use lib (dirname(__FILE__));
 }
 
-use Test::More tests => 44;
+use Test::More tests => 46;
 use Digest::SHA qw(sha1_hex);
 use nrpe;
 
@@ -111,6 +111,10 @@ like($output[0], qr/NRPE: Unable to read output/, 'nonexistent command response'
 is($?, STATE_UNKNOWN, 'timeout command');
 like($output[0], qr/NRPE: Command timed out after 5 seconds/, 'timeout command response');
 
+# The daemon ignores SIGPIPE, the commands it runs must not
+@output = `$checknrpe -H 127.0.0.1 -p 40321 -c sigpipe`;
+is($?, STATE_OK, 'sigpipe command') || diag @output;
+is($output[0], "OK: SIGPIPE has its default action\n", 'sigpipe command response');
 
 SKIP: {
     @output = `$checknrpe -H 127.0.0.1 -p 40321 -2 -c state_ok`;

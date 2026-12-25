@@ -1,0 +1,10 @@
+#!/bin/sh
+
+sh -c 'kill -PIPE $$'
+if [ $? -gt 128 ]; then
+    echo "OK: SIGPIPE has its default action"
+    exit 0
+fi
+
+echo "CRITICAL: SIGPIPE is ignored"
+exit 2
